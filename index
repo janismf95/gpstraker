@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <title>GPS SENDER PRO</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body style="text-align:center; font-family:sans-serif; background:#1565c0; color:white; padding-top:50px;">
+    
+    <h1>?? TRACKER ATTIVO</h1>
+    <div id="status" style="font-size:22px; margin:20px; padding:20px; background:rgba(255,255,255,0.1); border-radius:15px;">
+        In attesa del segnale...
+    </div>
+
+    <script>
+        // Configurazione Firebase (già corretta per il tuo progetto)
+        const firebaseConfig = {
+            databaseURL: "https://gpstraker-b7ba8-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "gpstraker-b7ba8",
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Registrazione del Service Worker per renderla PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+
+        // Funzione GPS migliorata
+        function startTracking() {
+            navigator.geolocation.watchPosition((pos) => {
+                const coords = {
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                    time: new Date().toLocaleTimeString(),
+                    batt: "Attivo" 
+                };
+                
+                db.ref('tracking/target').set(coords);
+                document.getElementById('status').innerHTML = "?? TRACCIAMENTO IN CORSO<br><br>Lat: " + coords.lat.toFixed(5) + "<br>Lng: " + coords.lng.toFixed(5);
+            }, (err) => {
+                document.getElementById('status').innerHTML = "? Errore GPS: " + err.message;
+            }, { 
+                enableHighAccuracy: true, 
+                maximumAge: 0,
+                timeout: 10000 
+            });
+        }
+
+        // Avvio automatico
+        startTracking();
+    </script>
+</body>
+</html>
